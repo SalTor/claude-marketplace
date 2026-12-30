@@ -139,6 +139,9 @@ Controls where new workspaces are created:
 | `sibling` | `/path/to/repo-feature` |
 | `nested` | `/path/to/repo/feature` |
 
+`repo` is the name of the primary checkout's folder, also when the workspace is
+made from inside another workspace.
+
 Set it per-repo (or per-user with `--user`) via jj config:
 
 ```sh

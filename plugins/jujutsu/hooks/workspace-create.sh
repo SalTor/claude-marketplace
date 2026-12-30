@@ -42,6 +42,16 @@ if ! REPO_ROOT="$(jj root 2>/dev/null)"; then
   exit 1
 fi
 
+# The repo's name is its primary checkout's folder. In a workspace, .jj/repo is a
+# file holding the path of the primary's .jj/repo; the workspace's own folder is
+# named for its task.
+REPO_NAME="$(basename "$REPO_ROOT")"
+if [ -f "$REPO_ROOT/.jj/repo" ]; then
+  if STORE="$(cd "$REPO_ROOT/.jj" && cd "$(cat repo)" 2>/dev/null && pwd -P)"; then
+    REPO_NAME="$(basename "$(dirname "$(dirname "$STORE")")")"
+  fi
+fi
+
 # Where to put the new workspace. Three layouts:
 #   central (default) — "<root>/<repo>/<name>" under a shared workspace root
 #   sibling           — next to the repo root, named "<repo>-<name>"
@@ -72,13 +82,13 @@ case "$LAYOUT" in
         exit 1
         ;;
     esac
-    WORKSPACE_PATH="$ROOT_DIR/$(basename "$REPO_ROOT")/$NAME"
+    WORKSPACE_PATH="$ROOT_DIR/$REPO_NAME/$NAME"
     ;;
   sibling)
     # jj's own convention: workspace paths live outside the primary working
     # copy. Override the parent directory with JJ_WORKTREE_DIR.
     PARENT_DIR="${JJ_WORKTREE_DIR:-$(dirname "$REPO_ROOT")}"
-    WORKSPACE_PATH="$PARENT_DIR/$(basename "$REPO_ROOT")-$NAME"
+    WORKSPACE_PATH="$PARENT_DIR/$REPO_NAME-$NAME"
     ;;
   nested)
     if [ -n "${JJ_WORKTREE_DIR:-}" ]; then
